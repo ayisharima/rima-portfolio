@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/data/site";
 
-export const alt = `${site.name}, Data Scientist & AI/ML Engineer`;
+export const alt = `${site.name}, AI Engineer (GenAI & Computer Vision)`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -29,7 +29,7 @@ export default async function OpengraphImage() {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 22, color: "#9a958c", letterSpacing: 3 }}>
             <div style={{ width: 14, height: 14, borderRadius: 7, background: accent }} />
-            OPEN TO DATA SCIENCE & ML ROLES
+            OPEN TO ROLES · OPEN TO RELOCATE
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 128, fontWeight: 700, lineHeight: 0.9, letterSpacing: -5 }}>Ayisha</div>
@@ -37,11 +37,11 @@ export default async function OpengraphImage() {
               Rima M<span style={{ color: accent }}>.</span>
             </div>
             <div style={{ display: "flex", marginTop: 30, fontSize: 36, fontWeight: 600 }}>
-              Data Scientist <span style={{ color: accent, margin: "0 14px" }}>/</span> AI-ML Engineer
+              AI Engineer <span style={{ color: accent, margin: "0 14px" }}>/</span> GenAI &amp; Computer Vision
             </div>
           </div>
           <div style={{ display: "flex", gap: 12, fontSize: 22 }}>
-            {["RAG & LLMs", "PySpark", "Deep RL", "GCP certified"].map((t) => (
+            {["RAG & Agents", "Computer Vision", "GCP certified"].map((t) => (
               <div
                 key={t}
                 style={{ display: "flex", padding: "8px 18px", borderRadius: 999, border: "1px solid #2a2a2a", color: "#cfcac1" }}

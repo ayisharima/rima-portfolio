@@ -78,9 +78,9 @@ export function Experience() {
                 meta={[r.mode ?? "", r.period ?? ""]}
                 delay={i * 0.08}
               >
-                <p className="mt-5 leading-relaxed text-muted">{r.summary}</p>
+                {r.summary && <p className="mt-5 leading-relaxed text-muted">{r.summary}</p>}
                 {r.points.length > 0 && (
-                  <ul className="mt-4 space-y-2.5">
+                  <ul className="mt-5 space-y-2.5">
                     {r.points.map((p) => (
                       <li key={p} className="flex gap-3 leading-snug text-muted">
                         <span aria-hidden="true" className="mt-[7px] size-1.5 shrink-0 rotate-45 bg-accent" />
@@ -100,16 +100,19 @@ export function Experience() {
                 )}
               </TimelineItem>
             ))}
-            <TimelineItem
-              icon={GraduationCap}
-              kicker="Education"
-              title={education.degree}
-              org={education.school}
-              meta={[education.period]}
-              delay={0.12}
-            >
-              <p className="mt-5 leading-relaxed text-muted">{education.note}</p>
-            </TimelineItem>
+            {education.map((e, i) => (
+              <TimelineItem
+                key={e.degree}
+                icon={GraduationCap}
+                kicker="Education"
+                title={e.degree}
+                org={e.school}
+                meta={[e.period ?? "", e.grade ?? ""]}
+                delay={0.12 + i * 0.08}
+              >
+                {e.note && <p className="mt-5 leading-relaxed text-muted">{e.note}</p>}
+              </TimelineItem>
+            ))}
           </ol>
 
           {/* certifications */}
@@ -126,11 +129,6 @@ export function Experience() {
                       <span className="flex min-w-0 flex-col">
                         <span className="font-medium text-paper">
                           {c.title}
-                          {c.count && c.count > 1 && (
-                            <span className="ml-2 rounded-full bg-accent px-2 py-0.5 align-middle font-mono text-[10px] font-medium text-ink">
-                              ×{c.count}
-                            </span>
-                          )}
                         </span>
                         <span className="mt-0.5 font-mono text-xs text-muted">{c.issuer}</span>
                       </span>

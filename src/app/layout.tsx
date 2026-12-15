@@ -23,7 +23,7 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const title = `${site.name} | Data Scientist & AI/ML Engineer`;
+const title = `${site.name} | AI Engineer, GenAI & Computer Vision`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -34,14 +34,15 @@ export const metadata: Metadata = {
   creator: site.name,
   keywords: [
     "Ayisha Rima M",
-    "Data Scientist",
-    "AI/ML Engineer",
-    "Machine Learning",
-    "RAG",
-    "LLM",
+    "AI Engineer",
     "GenAI",
-    "PySpark",
-    "Deep Reinforcement Learning",
+    "Computer Vision",
+    "RAG",
+    "LangGraph",
+    "LLM",
+    "Multi-Object Tracking",
+    "Person Re-Identification",
+    "Machine Learning",
     "Digital University Kerala",
     "Kozhikode",
   ],

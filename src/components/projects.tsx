@@ -1,46 +1,54 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, ChevronDown, ChevronUp, Star } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronUp } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useState } from "react";
-import { projects, type Project } from "@/data/projects";
+import { featuredProjects as showcase, moreProjects, type Project } from "@/data/projects";
 import { GithubIcon } from "./icons";
 import { Reveal, SectionHeading } from "./reveal";
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const showcase = projects.filter((p) => !p.compact);
-const compact = projects.filter((p) => p.compact);
 const pad = (n: number) => String(n).padStart(2, "0");
+// Keep hyphenated words like "Re-ID" on one line in headings.
+const noBreak = (s: string) => s.replace(/-/g, "\u2011");
 
-function isExternal(href: string) {
-  return /^https?:\/\//.test(href);
+// Only real http(s) URLs get a button; "#", "" or a missing link hides it.
+function realUrl(href?: string) {
+  return href && /^https?:\/\//.test(href) ? href : undefined;
 }
+
+const newTab = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 function ProjectLinks({ project, size = "md" }: { project: Project; size?: "md" | "sm" }) {
   const base =
     size === "md"
       ? "inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-all"
       : "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all";
+  const demo = realUrl(project.links.demo);
+  const github = realUrl(project.links.github);
+  if (!demo && !github) {
+    return project.note ? <p className="font-mono text-xs tracking-wide text-muted">{project.note}</p> : null;
+  }
   return (
     <div className="flex flex-wrap gap-3">
-      {project.links.demo && (
+      {demo && (
         <a
-          href={project.links.demo}
-          {...(isExternal(project.links.demo) && { target: "_blank", rel: "noopener noreferrer" })}
+          href={demo}
+          {...newTab}
           className={`${base} group bg-accent text-ink hover:-translate-y-0.5 hover:bg-accent-soft`}
-          aria-label={`Live demo of ${project.title}`}
+          aria-label={`Live demo of ${project.title} (opens in a new tab)`}
         >
           Live Demo
           <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </a>
       )}
-      {project.links.github && (
+      {github && (
         <a
-          href={project.links.github}
-          {...(isExternal(project.links.github) && { target: "_blank", rel: "noopener noreferrer" })}
+          href={github}
+          {...newTab}
           className={`${base} border border-paper/20 hover:border-paper hover:bg-paper hover:text-ink`}
-          aria-label={`${project.title} source code on GitHub`}
+          aria-label={`${project.title} source code on GitHub (opens in a new tab)`}
         >
           <GithubIcon className="size-4" />
           GitHub
@@ -65,7 +73,8 @@ function TechTags({ tech }: { tech: string[] }) {
   );
 }
 
-function Highlights({ items }: { items: string[] }) {
+function Highlights({ items }: { items?: string[] }) {
+  if (!items?.length) return null;
   return (
     <ul className="space-y-2.5">
       {items.map((h) => (
@@ -78,10 +87,11 @@ function Highlights({ items }: { items: string[] }) {
   );
 }
 
-function FeaturedBadge() {
+function Badge({ children }: { children?: string }) {
+  if (!children) return null;
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
-      <Star className="size-3 fill-current" aria-hidden="true" /> Featured
+      {children}
     </span>
   );
 }
@@ -225,10 +235,10 @@ function Showcase() {
                 <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted">
                   {project.category}
                 </span>
-                {project.featured && <FeaturedBadge />}
+                <Badge>{project.badge}</Badge>
               </div>
               <h3 className="font-display text-4xl font-bold leading-[1] tracking-[-0.03em]">
-                {project.title}
+                {noBreak(project.title)}
               </h3>
               <p className="text-[17px] leading-relaxed text-paper/85">{project.summary}</p>
               <Highlights items={project.highlights} />
@@ -279,9 +289,9 @@ function StackedCard({ project, i }: { project: Project; i: number }) {
       <div className="flex flex-col gap-4 p-5 sm:p-7">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{project.category}</span>
-          {project.featured && <FeaturedBadge />}
+          <Badge>{project.badge}</Badge>
         </div>
-        <h3 className="font-display text-3xl font-bold tracking-tight">{project.title}</h3>
+        <h3 className="font-display text-3xl font-bold tracking-tight">{noBreak(project.title)}</h3>
         <p className="leading-relaxed text-paper/85">{project.summary}</p>
         <Highlights items={project.highlights} />
         <TechTags tech={project.tech} />
@@ -291,28 +301,32 @@ function StackedCard({ project, i }: { project: Project; i: number }) {
   );
 }
 
-function CompactCard({ project }: { project: Project }) {
+function MoreCard({ project }: { project: Project }) {
   return (
-    <Reveal
-      as="article"
-      className="group grid overflow-hidden rounded-2xl border border-line bg-surface transition-colors hover:border-accent/50 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]"
-    >
-      <div className="relative aspect-[16/10] overflow-hidden sm:aspect-auto sm:min-h-full">
-        <Image
-          src={project.image}
-          alt={project.imageAlt}
-          fill
-          sizes="(min-width: 1024px) 360px, (min-width: 640px) 40vw, 100vw"
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
-        />
-      </div>
-      <div className="flex flex-col gap-3 p-5 sm:p-6">
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">{project.category}</span>
-        <h3 className="font-display text-2xl font-bold tracking-tight">{project.title}</h3>
-        <p className="text-[15px] leading-relaxed text-muted">{project.summary}</p>
-        <TechTags tech={project.tech} />
-        <div className="pt-1">
-          <ProjectLinks project={project} size="sm" />
+    <Reveal as="article" className="h-full">
+      <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-accent/50">
+        <div className="relative aspect-[16/10] overflow-hidden border-b border-line">
+          <Image
+            src={project.image}
+            alt={project.imageAlt}
+            fill
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+          {project.badge && (
+            <span className="absolute left-3 top-3 rounded-full bg-ink/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-accent backdrop-blur">
+              {project.badge}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{project.category}</span>
+          <h4 className="font-display text-xl font-bold leading-tight tracking-tight">{noBreak(project.title)}</h4>
+          <p className="text-[15px] leading-relaxed text-muted">{project.summary}</p>
+          <div className="mt-auto flex flex-col gap-4 pt-2">
+            <TechTags tech={project.tech} />
+            <ProjectLinks project={project} size="sm" />
+          </div>
         </div>
       </div>
     </Reveal>
@@ -344,14 +358,17 @@ export function Projects() {
           ))}
         </div>
 
-        {compact.length > 0 && (
-          <div className="mt-6 lg:mt-20">
-            <p className="mb-4 hidden font-mono text-xs uppercase tracking-[0.2em] text-muted lg:block">
-              <span className="text-accent">+</span> Also
-            </p>
-            <div className="flex flex-col gap-6">
-              {compact.map((p) => (
-                <CompactCard key={p.slug} project={p} />
+        {moreProjects.length > 0 && (
+          <div className="mt-20 lg:mt-28">
+            <Reveal className="mb-8 flex items-end justify-between gap-6 border-b border-line pb-5">
+              <h3 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+                More work<span className="text-accent">.</span>
+              </h3>
+              <span className="font-mono text-xs text-muted">{pad(moreProjects.length)} projects</span>
+            </Reveal>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {moreProjects.map((p) => (
+                <MoreCard key={p.slug} project={p} />
               ))}
             </div>
           </div>

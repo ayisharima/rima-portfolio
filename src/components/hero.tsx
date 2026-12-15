@@ -3,8 +3,8 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, FileText, MapPin } from "lucide-react";
 import Image from "next/image";
-import { useRef } from "react";
-import { site } from "@/data/site";
+import { Fragment, useRef } from "react";
+import { heroFacts, site, ticker } from "@/data/site";
 import { ChartBars, CodeBrackets, NodeGraph, Sparkle, Squiggle } from "./doodles";
 import { GithubIcon, LinkedinIcon } from "./icons";
 
@@ -18,17 +18,6 @@ const fadeUp = {
     transition: { duration: 0.8, delay: 0.15 + i * 0.09, ease },
   }),
 };
-
-const ticker = [
-  "Retrieval-Augmented Generation",
-  "LLM Engineering",
-  "Machine Learning",
-  "Deep Learning",
-  "PySpark",
-  "Reinforcement Learning",
-  "Computer Vision",
-  "Google Cloud",
-];
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -120,13 +109,13 @@ export function Hero() {
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            className="order-4 mt-7 inline-flex items-center gap-2 rounded-full border lg:order-none lg:mb-5 lg:mt-0 border-line bg-ink/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted backdrop-blur"
+            className="order-4 mt-7 inline-flex items-center gap-2.5 rounded-2xl border border-line bg-ink/60 px-3.5 py-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-muted backdrop-blur sm:rounded-full lg:order-none lg:mb-5 lg:mt-0"
           >
-            <span className="relative flex size-2">
+            <span className="relative flex size-2 shrink-0">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" />
               <span className="relative inline-flex size-2 rounded-full bg-accent" />
             </span>
-            Open to Data Science &amp; ML roles
+            {site.availability.replace(/-/g, "\u2011")}
           </motion.p>
 
           <h1 className="order-1 font-display text-[clamp(3.6rem,12vw,10rem)] font-bold leading-[0.86] tracking-[-0.045em] [text-shadow:0_4px_30px_rgba(11,11,11,0.55)] lg:order-none">
@@ -151,18 +140,21 @@ export function Hero() {
             animate="show"
             className="order-2 mt-6 font-display text-xl font-medium lg:order-none tracking-tight text-paper sm:text-2xl"
           >
-            Data Scientist <span className="text-accent">/</span> AI-ML Engineer
+            {site.role.split(" · ").map((part, i) => (
+              <Fragment key={part}>
+                {i > 0 && <span className="text-accent"> / </span>}
+                {part}
+              </Fragment>
+            ))}
           </motion.p>
           <motion.p
             custom={4}
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            className="order-3 mt-3 max-w-xl text-base lg:order-none leading-relaxed text-muted sm:text-lg"
+            className="order-3 mt-3 max-w-xl text-lg leading-relaxed text-paper/75 lg:order-none sm:text-xl"
           >
-            I build LLM and machine-learning systems that{" "}
-            <span className="text-paper">show their work</span>: citation-backed RAG, schema-strict
-            GenAI APIs, and leakage-proof ML pipelines.
+            {site.tagline}
           </motion.p>
 
           <motion.div
@@ -221,22 +213,16 @@ export function Hero() {
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            className="order-6 mt-10 grid w-full max-w-xl grid-cols-2 lg:order-none gap-x-6 gap-y-3 border-t border-line pt-5 text-sm sm:grid-cols-3"
+            className="order-6 mt-10 grid w-full max-w-xl grid-cols-2 gap-x-8 gap-y-3 border-t border-line pt-5 text-sm sm:grid-cols-[auto_auto_auto] sm:justify-between lg:order-none"
           >
-            <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Now</dt>
-              <dd className="mt-1">ML Intern, ThinkNeural AI</dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Education</dt>
-              <dd className="mt-1">MSc CS &amp; Data Analytics</dd>
-            </div>
-            <div className="col-span-2 sm:col-span-1">
-              <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Based in</dt>
-              <dd className="mt-1 inline-flex items-center gap-1">
-                <MapPin className="size-3.5 text-accent" /> {site.location}
-              </dd>
-            </div>
+            {heroFacts.map((f, i) => (
+              <div key={f.label} className={i === 2 ? "col-span-2 sm:col-span-1" : undefined}>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">{f.label}</dt>
+                <dd className="mt-1 inline-flex items-center gap-1">
+                  {"icon" in f && <MapPin className="size-3.5 text-accent" />} {f.value}
+                </dd>
+              </div>
+            ))}
           </motion.dl>
         </div>
       </div>

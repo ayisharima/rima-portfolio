@@ -1,13 +1,12 @@
-import { Brain, Code2, Database, Server, Sparkles } from "lucide-react";
-import { skillGroups } from "@/data/skills";
+import { Brain, ChartColumn, Code2, Sparkles } from "lucide-react";
+import { skillGroups, type SkillGroup } from "@/data/skills";
 import { Reveal, SectionHeading } from "./reveal";
 
-const icons: Record<string, typeof Brain> = {
-  "GenAI / LLMs": Sparkles,
-  Languages: Code2,
-  "ML / DL": Brain,
-  "Data Engineering": Database,
-  "Backend / DevOps": Server,
+const icons: Record<SkillGroup["icon"], typeof Brain> = {
+  genai: Sparkles,
+  ml: Brain,
+  code: Code2,
+  analytics: ChartColumn,
 };
 
 export function Skills() {
@@ -28,7 +27,7 @@ export function Skills() {
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {skillGroups.map((group, gi) => {
-            const Icon = icons[group.title] ?? Sparkles;
+            const Icon = icons[group.icon];
             return (
               <Reveal
                 key={group.title}

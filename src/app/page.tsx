@@ -12,13 +12,13 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: site.name,
-  jobTitle: "Data Scientist / AI-ML Engineer",
+  jobTitle: "AI Engineer, GenAI & Computer Vision",
   url: site.url,
   email: `mailto:${site.email}`,
   image: `${site.url}/avatar.png`,
   address: { "@type": "PostalAddress", addressLocality: "Kozhikode", addressRegion: "Kerala", addressCountry: "IN" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Digital University Kerala" },
-  knowsAbout: ["Machine Learning", "Retrieval-Augmented Generation", "Large Language Models", "PySpark", "Deep Reinforcement Learning", "Computer Vision"],
+  knowsAbout: ["Generative AI", "Retrieval-Augmented Generation", "Large Language Models", "Computer Vision", "Multi-Object Tracking", "Machine Learning"],
   sameAs: [site.linkedin, site.github],
 };
 

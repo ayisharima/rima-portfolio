@@ -1,59 +1,76 @@
-// Skills, grouped. TODO: review — these were derived from your projects and
-// certifications. Add, remove or reorder freely (first items read as strongest).
+// Skills, grouped. Add, remove or reorder freely (first items read as strongest).
+// `icon` picks the card icon: "genai" | "ml" | "code" | "analytics".
+// `wide` makes the card span two columns on larger screens.
 
 export type SkillGroup = {
   title: string;
   blurb: string;
+  icon: "genai" | "ml" | "code" | "analytics";
   skills: string[];
   wide?: boolean;
 };
 
 export const skillGroups: SkillGroup[] = [
   {
-    title: "GenAI / LLMs",
-    blurb: "Grounded, auditable LLM systems",
+    title: "GenAI & LLMs",
+    blurb: "Grounded, guardrailed LLM systems",
+    icon: "genai",
     skills: [
-      "Retrieval-Augmented Generation",
+      "RAG",
+      "LangGraph Agents",
+      "LangChain",
       "LlamaIndex",
-      "LlamaParse",
-      "Groq · Llama 3.3 70B",
-      "Gemini API",
-      "HuggingFace Embeddings (BGE)",
-      "Structured Outputs (Pydantic)",
-      "Hallucination Detection",
-      "Relevance Scoring",
+      "FAISS",
+      "Hugging Face Embeddings",
       "Prompt Engineering",
+      "Gemini API",
+      "OpenAI API",
+      "Groq API",
+      "Anthropic API",
     ],
     wide: true,
   },
   {
-    title: "Languages",
-    blurb: "Day-to-day tools",
-    skills: ["Python", "SQL", "JavaScript"],
-  },
-  {
-    title: "ML / DL",
-    blurb: "From baselines to deep RL",
+    title: "ML & Deep Learning",
+    blurb: "From classic ML to vision and RL",
+    icon: "ml",
     skills: [
       "PyTorch",
-      "Transfer Learning",
-      "CNNs (VGG16, MobileNet)",
-      "Logistic Regression",
-      "Deep Reinforcement Learning",
-      "PPO · A2C · TD3",
-      "Stable-Baselines3",
-      "Gymnasium",
-      "Feature Engineering",
+      "TensorFlow",
+      "Keras",
+      "Scikit-learn",
+      "XGBoost",
+      "CNN",
+      "YOLO",
+      "Multi-Object Tracking",
+      "NLP",
+      "Deep RL",
     ],
   },
   {
-    title: "Data Engineering",
-    blurb: "Pipelines that don't leak",
-    skills: ["PySpark", "Spark MLlib", "Streaming Pipelines", "Pandas", "NumPy", "Data Analytics", "Leakage-safe Pipelines"],
+    title: "Programming & Deployment",
+    blurb: "Shipping it",
+    icon: "code",
+    skills: [
+      "Python",
+      "SQL",
+      "NoSQL",
+      "PostgreSQL",
+      "Pandas",
+      "FastAPI",
+      "REST",
+      "React",
+      "Docker",
+      "Git / GitHub",
+      "GCP",
+      "MLOps",
+    ],
+    wide: true,
   },
   {
-    title: "Backend / DevOps",
-    blurb: "Shipping it",
-    skills: ["FastAPI", "Docker", "React", "Streamlit", "Google Cloud (GCP)", "Git & GitHub", "REST APIs"],
+    title: "Analytics",
+    blurb: "Turning data into dashboards",
+    icon: "analytics",
+    skills: ["Looker Studio", "Excel", "PySpark"],
   },
 ];

@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ayisha Rima M · Portfolio
 
-## Getting Started
+Personal portfolio for Ayisha Rima M, AI Engineer (GenAI & Computer Vision).
+Built with Next.js (App Router), TypeScript, Tailwind CSS v4, Framer Motion and lucide-react.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create `.env.local` (it is git-ignored):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+NEXT_PUBLIC_WEB3FORMS_KEY=your-web3forms-access-key   # required for the contact form
+NEXT_PUBLIC_SITE_URL=https://your-domain.com           # optional; only for a custom domain
+```
 
-## Learn More
+On Vercel, add the same variables under Project Settings → Environment Variables.
+Without `NEXT_PUBLIC_SITE_URL`, the site uses the production domain Vercel provides.
 
-To learn more about Next.js, take a look at the following resources:
+## Editing content
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+All content lives in `src/data/`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| File | What it holds |
+| --- | --- |
+| `site.ts` | Name, role, tagline, availability, contact links, hero facts, ticker, nav |
+| `about.ts` | About paragraphs (`**word**` highlights) and stat chips |
+| `projects.ts` | Featured showcase and "More work" cards, links, labels |
+| `skills.ts` | Skill groups |
+| `experience.ts` | Roles, education, certifications |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Project buttons appear only for real `https://` links; projects without links show their `note` label.
+Project preview images live in `public/projects/` (16:10, e.g. 1600×1000). The avatar is `public/avatar.png`.

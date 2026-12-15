@@ -1,14 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Check, Copy, Mail, MapPin, Send } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Loader2, Mail, MapPin, Send } from "lucide-react";
 import { useState } from "react";
 import { site } from "@/data/site";
 import { GithubIcon, LinkedinIcon } from "./icons";
 import { Reveal, SectionHeading } from "./reveal";
 
 const channels = [
-  { label: "LinkedIn", value: "in/ayisha-rima", href: site.linkedin, icon: LinkedinIcon },
+  { label: "LinkedIn", value: "in/ayisha-rima-700000332", href: site.linkedin, icon: LinkedinIcon },
   { label: "GitHub", value: "@ayisharima", href: site.github, icon: GithubIcon },
 ];
 
@@ -58,62 +58,184 @@ function CopyEmail() {
 }
 
 const field =
-  "w-full rounded-xl border border-line bg-ink/60 px-4 py-3.5 text-paper placeholder:text-muted/60 outline-none transition-colors focus:border-accent focus-visible:outline-none";
+  "w-full rounded-xl border border-line bg-ink/60 px-4 py-3.5 text-paper placeholder:text-muted/60 outline-none transition-colors focus:border-accent focus-visible:outline-none aria-[invalid=true]:border-red-400/70";
 
-function MailtoForm() {
-  const [sent, setSent] = useState(false);
+const WEB3FORMS_URL = "https://api.web3forms.com/submit";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+type Status = "idle" | "sending" | "success" | "error";
+type Fields = { name: string; email: string; message: string };
+type Errors = Partial<Record<keyof Fields, string>>;
+
+function validate({ name, email, message }: Fields): Errors {
+  const errors: Errors = {};
+  if (!name) errors.name = "Please enter your name.";
+  if (!email) errors.email = "Please enter your email.";
+  else if (!EMAIL_RE.test(email)) errors.email = "Please enter a valid email address.";
+  if (!message) errors.message = "Please write a message.";
+  return errors;
+}
+
+function FieldError({ id, children }: { id: string; children?: string }) {
+  if (!children) return null;
+  return (
+    <span id={id} className="text-sm text-red-300">
+      {children}
+    </span>
+  );
+}
+
+function ContactForm() {
+  const [status, setStatus] = useState<Status>("idle");
+  const [errors, setErrors] = useState<Errors>({});
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
-    const subject = `Portfolio enquiry from ${name}`;
-    const body = `${message}\n\n— ${name}${email ? ` (${email})` : ""}`;
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    if (status === "sending") return;
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const fields: Fields = {
+      name: String(data.get("name") ?? "").trim(),
+      email: String(data.get("email") ?? "").trim(),
+      message: String(data.get("message") ?? "").trim(),
+    };
+
+    const found = validate(fields);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setStatus("idle");
+      form.querySelector<HTMLElement>(`[name="${Object.keys(found)[0]}"]`)?.focus();
+      return;
+    }
+
+    // Honeypot: real visitors never see or tick this box, so a ticked box means a bot.
+    if (data.get("botcheck")) {
+      form.reset();
+      setStatus("success");
+      return;
+    }
+
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
+    if (!accessKey) {
+      console.error("NEXT_PUBLIC_WEB3FORMS_KEY is not set, so the contact form cannot send.");
+      setStatus("error");
+      return;
+    }
+
+    setStatus("sending");
+    try {
+      const res = await fetch(WEB3FORMS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: accessKey,
+          name: fields.name,
+          email: fields.email,
+          message: fields.message,
+          subject: `Portfolio message from ${fields.name}`,
+          botcheck: false,
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as { success?: boolean } | null;
+      if (!res.ok || !json?.success) throw new Error(`Web3Forms responded with ${res.status}`);
+      form.reset();
+      setStatus("success");
+    } catch (err) {
+      console.error(err);
+      setStatus("error");
+    }
   };
 
+  const sending = status === "sending";
+  const fieldProps = (name: keyof Fields) => ({
+    name,
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `${name}-error` : undefined,
+    onChange: () => errors[name] && setErrors((prev) => ({ ...prev, [name]: undefined })),
+  });
+
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 sm:p-8"
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-2">
           <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Name</span>
-          <input name="name" required autoComplete="name" placeholder="Your name" className={field} />
+          <input {...fieldProps("name")} required autoComplete="name" placeholder="Your name" className={field} />
+          <FieldError id="name-error">{errors.name}</FieldError>
         </label>
         <label className="flex flex-col gap-2">
           <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Email</span>
           <input
-            name="email"
+            {...fieldProps("email")}
             type="email"
             required
             autoComplete="email"
             placeholder="you@company.com"
             className={field}
           />
+          <FieldError id="email-error">{errors.email}</FieldError>
         </label>
       </div>
       <label className="flex flex-col gap-2">
         <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Message</span>
         <textarea
-          name="message"
+          {...fieldProps("message")}
           required
           rows={5}
           placeholder="Tell me about the role or project…"
           className={`${field} resize-y`}
         />
+        <FieldError id="message-error">{errors.message}</FieldError>
       </label>
+
+      {/* Honeypot for spam bots: hidden from people and screen readers. */}
+      <input
+        type="checkbox"
+        name="botcheck"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+        style={{ display: "none" }}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-        <p className="text-sm text-muted" aria-live="polite">
-          {sent ? "Opening your email app…" : "Opens in your email app. No data is stored."}
-        </p>
+        <div className="min-h-5 max-w-sm text-sm" role="status" aria-live="polite">
+          {status === "success" && (
+            <p className="flex items-start gap-2 text-paper">
+              <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+              Thanks! Your message is on its way. I&apos;ll reply soon.
+            </p>
+          )}
+          {status === "error" && (
+            <p className="text-red-300">
+              Something went wrong. Please email me directly at{" "}
+              <a href={`mailto:${site.email}`} className="underline underline-offset-2 hover:text-paper">
+                {site.email}
+              </a>
+            </p>
+          )}
+        </div>
         <button
           type="submit"
-          className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 font-medium text-ink transition-all hover:-translate-y-0.5 hover:bg-accent-soft"
+          disabled={sending}
+          aria-disabled={sending}
+          className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 font-medium text-ink transition-all hover:-translate-y-0.5 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:bg-accent"
         >
-          Send message
-          <Send className="size-4 transition-transform group-hover:-rotate-12 group-hover:translate-x-0.5" />
+          {sending ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              Sending...
+            </>
+          ) : (
+            <>
+              Send message
+              <Send className="size-4 transition-transform group-hover:-rotate-12 group-hover:translate-x-0.5" />
+            </>
+          )}
         </button>
       </div>
     </form>
@@ -134,7 +256,7 @@ export function Contact() {
           id="contact-title"
           title={
             <>
-              Got a role or a hard data problem? <span className="text-accent">Let&apos;s talk.</span>
+              Got a role or a hard AI problem? <span className="text-accent">Let&apos;s talk.</span>
             </>
           }
         />
@@ -142,7 +264,7 @@ export function Contact() {
         <div className="grid gap-10 lg:grid-cols-12">
           <Reveal className="flex flex-col gap-4 lg:col-span-5">
             <p className="mb-2 max-w-md text-lg leading-relaxed text-muted">
-              I&apos;m open to Data Science, ML and GenAI roles. The fastest way to reach me is email.
+              I&apos;m open to AI engineering, GenAI and computer vision roles: remote, hybrid or on-site, and happy to relocate. The fastest way to reach me is email.
             </p>
             <CopyEmail />
             {channels.map((c) => (
@@ -167,7 +289,7 @@ export function Contact() {
           </Reveal>
 
           <Reveal delay={0.1} className="lg:col-span-7">
-            <MailtoForm />
+            <ContactForm />
           </Reveal>
         </div>
       </div>
