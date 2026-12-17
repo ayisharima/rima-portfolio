@@ -1,13 +1,8 @@
 // Site-wide details. Edit these in one place.
 
-// Public address used for SEO, the sitemap and link previews. Order of preference:
-// NEXT_PUBLIC_SITE_URL (set it for a custom domain), then the production domain
-// Vercel provides at build time, then the default below.
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "https://ayisharima.vercel.app");
+// Public address used for SEO, the sitemap and link previews (LinkedIn, etc.).
+// Set NEXT_PUBLIC_SITE_URL in Vercel only if you move to a different domain.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ayisharima.vercel.app";
 
 export const site = {
   name: "Ayisha Rima M",

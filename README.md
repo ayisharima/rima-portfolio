@@ -21,7 +21,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com           # optional; only for a cu
 ```
 
 On Vercel, add the same variables under Project Settings → Environment Variables.
-Without `NEXT_PUBLIC_SITE_URL`, the site uses the production domain Vercel provides.
+Without `NEXT_PUBLIC_SITE_URL`, the site uses https://ayisharima.vercel.app.
 
 ## Editing content
 

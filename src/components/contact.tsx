@@ -117,7 +117,9 @@ function ContactForm() {
 
     const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
     if (!accessKey) {
-      console.error("NEXT_PUBLIC_WEB3FORMS_KEY is not set, so the contact form cannot send.");
+      console.error(
+        "Contact form: NEXT_PUBLIC_WEB3FORMS_KEY was not set when this site was built. Add it in Vercel, then redeploy.",
+      );
       setStatus("error");
       return;
     }
@@ -136,12 +138,14 @@ function ContactForm() {
           botcheck: false,
         }),
       });
-      const json = (await res.json().catch(() => null)) as { success?: boolean } | null;
-      if (!res.ok || !json?.success) throw new Error(`Web3Forms responded with ${res.status}`);
+      const json = (await res.json().catch(() => null)) as { success?: boolean; message?: string } | null;
+      if (!res.ok || !json?.success) {
+        throw new Error(`Web3Forms rejected the message (HTTP ${res.status}): ${json?.message ?? "no details"}`);
+      }
       form.reset();
       setStatus("success");
     } catch (err) {
-      console.error(err);
+      console.error("Contact form:", err);
       setStatus("error");
     }
   };
